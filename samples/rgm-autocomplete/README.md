@@ -2,9 +2,10 @@
 
 ## rgm-autocomplete
 
-React Google Maps Library - Place Autocomplete
-
-This sample demonstrates using the Place Autocomplete Element within a React application using the open source vis.gl/react-google-maps library.
+This sample demonstrates using the declarative `<gmp-place-autocomplete>` Web
+Component within a React application using `@googlemaps/react` to search for
+places, sync viewport bounds, and display results with an Advanced Marker and
+`InfoWindow`.
 
 ## Setup
 
@@ -35,36 +36,71 @@ From 'samples':
 ### Run lint to check for problems
 
 `cd samples/rgm-autocomplete`
-`npx eslint index.ts`
+`npx eslint src/app.tsx`
 
 ## Feedback
 
 For feedback related to this sample, please open a new issue on
 [GitHub](https://github.com/googlemaps-samples/js-api-samples/issues).
 
-## Integrating Place Autocomplete & The New Place Class
+## Integrating Place Autocomplete with `@googlemaps/react`
 
-When integrating Google Maps Place Autocomplete within a React application, this sample implements several key best practices and addresses common issues developers encounter with the new Places API.
+When integrating Google Maps Place Autocomplete within a React application, this
+sample implements several key best practices using `@googlemaps/react` and
+official Google Maps Web Components:
 
-### 1. Programmatic Instantiation
+### Two way binding and map freezing
 
-Instead of rendering the `<gmp-place-autocomplete>` Web Component directly in JSX, this sample programmatically instantiates it using `new placesLibrary.PlaceAutocompleteElement()` and appends it to a React `ref`.
+To prevent the map from freezing when a user pans, we extract the initial
+center and zoom into stable constants. If we passed inline objects
+(e.g., `center={{ lat: 40.7, lng: -73.9 }}`) directly into the JSX, React
+would create a new object reference on every render. Because the map's
+`bounds_changed` event triggers frequent re-renders, React would continuously
+force the map to snap back to those inline coordinates, locking the UI!
+Setting the `INITIAL_CENTER` and `INITIAL_ZOOM` outside of the component
+prevents React from re-rendering the map on every `bounds_changed` event,
+which would cause the map to freeze.
 
-- **Issue:** React's synthetic event system doesn't always seamlessly handle custom Web Component events (like `gmp-select`). Instantiating the element programmatically and attaching standard DOM event listeners ensures events are captured reliably.
+### `<MapsSetup>`, Self-Contained `<MapsLibraryLoader>`, and Child Hooks
 
-### 2. Location Restriction & Cross-Context Objects
+- `<MapsSetup>` is rendered at the root of `App` to configure the Google Maps
+  JavaScript API loader options (`key`).
+- `ViewWithAutocomplete` represents any feature or view component in your
+  application that includes Place Autocomplete and a map, encapsulating
+  `<MapsLibraryLoader libraries={['maps', 'marker', 'places']}>` so parent
+  components do not need to manage its library dependencies.
+- `MapContent` is rendered as a child component inside `<MapsLibraryLoader>`'s
+  React Suspense boundary so `<gmp-map>`, `<gmp-place-autocomplete>`, and
+  `<gmp-advanced-marker>` mount—and `MapContent`'s `useRef` and `useEffect`
+  hooks run—only after the custom elements are registered in the browser.
+  Rendering before element registration would cause complex object props (like
+  `locationRestriction`) to serialize into useless `"[object Object]"`
+  attributes.
 
-When placing the autocomplete Web Component outside the main DOM tree of the map, it may lose automatic context of the map's viewport. To guarantee that search predictions are strictly biased or restricted to the map's current bounds, this sample manually syncs the map's bounds to the autocomplete's `locationRestriction` property.
+### Declarative `<gmp-place-autocomplete>` and Control Slots
 
-- **Issue:** Passing complex Google Maps objects (like `LatLngBounds`) directly across the React boundary can sometimes fail due to cross-context `instanceof` checks. Always use `.toJSON()` (e.g., `map.getBounds().toJSON()`) when assigning bounds to bypass these issues. This ensures users see search predictions relevant to their map view.
+`<gmp-place-autocomplete>` is rendered declaratively inside `<gmp-map>` using
+`slot="control-inline-start-block-start"` to position the search box over the
+map, and listens for selections via React 19's `ongmp-select` event prop.
 
-### 3. Handling Selections: `toPlace()` and `fetchFields()`
+### Viewport Syncing (`locationRestriction`) & Stable Initial Coordinates
 
-When a user selects an item from the autocomplete dropdown, the component fires a `gmp-select` event containing a `placePrediction`.
+- `INITIAL_CENTER` and `INITIAL_ZOOM` are defined at module scope so frequent
+  `bounds_changed` re-renders do not push new object references to `<gmp-map>`
+  and freeze user panning.
+- `map.getBounds()?.toJSON()` is synced from `mapRef.current.innerMap` into
+  state and passed to `locationRestriction={boundsLiteral}` to restrict
+  predictions to the visible map area, with `listener.remove()` cleaning up on
+  unmount.
 
-- **Issue:** The prediction is _not_ a fully populated Place object. You must convert it using `placePrediction.toPlace()` and then explicitly request the data you need by calling `place.fetchFields({ fields: ['location', 'displayName', 'formattedAddress'] })`.
-- If you attempt to access a property on the `Place` object that hasn't been fetched, it will be undefined or throw an error. This is a core design principle of the new Places API to ensure you only request (and pay for) the data you use.
+### Handling Selections: `toPlace()`, `fetchFields()`, and `InfoWindow`
 
-### 4. Event Cleanup
-
-Always remove standard DOM event listeners (e.g., `autocomplete.removeEventListener`) and Maps event listeners (`google.maps.event.removeListener`) in your `useEffect` cleanup function to prevent memory leaks when the React component unmounts.
+- When a prediction is selected (`gmp-select`), the handler converts
+  `event.placePrediction.toPlace()`, fetches
+  `['location', 'viewport', 'displayName', 'formattedAddress']`, frames the map
+  (`fitBounds` or `setCenter`), and updates `selectedPlace` state.
+- Because `<gmp-advanced-marker ref={markerRef}>` renders conditionally on
+  `selectedPlace?.location`, `markerRef.current` is populated only after React
+  commits the render — so `infoWindowRef.current.open(...)` runs inside a
+  `useEffect` watching `[selectedPlace, map]` to ensure it opens reliably on the
+  first selection as well as subsequent ones.
