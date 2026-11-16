@@ -24,24 +24,28 @@ cat > "$NAME/src/app.tsx" << EOF
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// [START ${REGION_TAG}_app]
+// [START ${REGION_TAG}]
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { APIProvider, Map } from '@vis.gl/react-google-maps';
+import { MapsSetup, MapsLibraryLoader } from '@googlemaps/react';
 
 const API_KEY = 'GOOGLE_MAPS_API_KEY';
 
 export default function App() {
     return (
-        <APIProvider apiKey={API_KEY}>
-            <Map
-                defaultCenter={{ lat: 37.422, lng: -122.084 }}
-                defaultZoom={14}
-                mapId="DEMO_MAP_ID"
-            >
-                {/* Add map components here */}
-            </Map>
-        </APIProvider>
+        <>
+            <MapsSetup options={{ key: API_KEY }} />
+            <MapsLibraryLoader
+                libraries={['maps', 'marker']}
+                fallback={<div>Loading Map...</div>}>
+                <gmp-map
+                    center={{ lat: 37.422, lng: -122.084 }}
+                    zoom={14}
+                    mapId="DEMO_MAP_ID">
+                    {/* Add map components here */}
+                </gmp-map>
+            </MapsLibraryLoader>
+        </>
     );
 }
 
@@ -53,7 +57,7 @@ export function renderToDom(container: HTMLElement) {
         </React.StrictMode>
     );
 }
-// [END ${REGION_TAG}_app]
+// [END ${REGION_TAG}]
 EOF
 
 # Create index.html
@@ -122,4 +126,46 @@ cat > "$NAME/tsconfig.json" << EOF
 }
 EOF
 
+
+# Create README.md
+cat > "$NAME/README.md" << INNER_EOF
+# Google Maps JavaScript Sample
+
+## $NAME
+
+$TITLE
+
+## Setup
+
+### Before starting run:
+
+\`npm i\`
+
+### Run an example on a local web server
+
+\`cd samples/$NAME\`
+\`npm start\`
+
+### Build an individual example
+
+\`cd samples/$NAME\`
+\`npm run build\`
+
+### Integrating React with the Google Maps JavaScript API
+
+When integrating Google Maps within a React application, this sample uses the \`@googlemaps/react\` library to wrap the official Google Maps Web Components.
+
+### 1. MapsSetup and MapsLibraryLoader
+
+- \`<MapsSetup>\` is used at the root of the application to configure the API key.
+- \`<MapsLibraryLoader>\` handles asynchronously fetching the required Google Maps libraries over the network and suspends rendering until they are ready.
+
+### 2. Declarative Web Components
+
+Instead of manually instantiating \`new google.maps.Map()\` and attaching it to a DOM node, you can define the map and its markers declaratively using the
+official Google Maps custom elements:
+
+- \`<gmp-map>\`: The core map component.
+- \`<gmp-advanced-marker>\`: The modern marker component.
+INNER_EOF
 echo "Created React sample '$NAME' successfully!"
