@@ -8,7 +8,13 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <!-- Prevents reviewer profile photos from breaking due to cross-origin Referer restrictions -->
+        <!-- 
+            Prevents reviewer profile photos from breaking due to cross-origin Referer restrictions.
+            Caution: Remove this `<meta>` tag before deploying to production if your API
+            key uses HTTP referrer restrictions. Setting `no-referrer` at the document
+            level strips the `Referer` header from every outgoing request on the page.
+            This workaround should only be used for local development and testing.
+         -->
         <meta name="referrer" content="no-referrer" />
         <meta
             name="viewport"
