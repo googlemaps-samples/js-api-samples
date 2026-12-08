@@ -1,0 +1,76 @@
+/*
+ * @license
+ * Copyright 2026 Google LLC. All Rights Reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* [START maps_places_ui_kit_place_details_compact] */
+/* A Places UI Kit theme, set with CSS custom properties on :root so that every Places UI Kit
+   element uses it. */
+:root {
+    /* The page supports light and dark color modes. */
+    color-scheme: light dark;
+
+    /* Typography */
+    --gmp-mat-font-family: 'Plus Jakarta Sans', sans-serif;
+
+    /* Colors. Each has a light and a dark value, and the element follows the device's color
+       mode. To use one mode only, set color-scheme on the element and the callout. */
+    --gmp-mat-color-surface: light-dark(#faf7f5, #0b1924);
+    --gmp-mat-color-on-surface: light-dark(#2a2a30, #e2e0d8);
+    /* Lower-emphasis text */
+    --gmp-mat-color-on-surface-variant: light-dark(#5c5650, #a8b3bd);
+    --gmp-mat-color-primary: light-dark(#007e8a, #2dd4bf);
+    /* The "Open in Maps" button */
+    --gmp-mat-color-secondary-container: light-dark(#ffd1dc, #301a2c);
+    --gmp-mat-color-on-secondary-container: light-dark(#881337, #fda4af);
+    /* The rating stars */
+    --gmp-star-rating-color: light-dark(#f59e0b, #fbbf24);
+
+    /* Shape */
+    --gmp-button-border-radius: 12px;
+}
+
+/* Set the color of place names as the primary color (defined above). This override only works
+   when using custom configured content. */
+gmp-place-name {
+    --gmp-mat-color-on-surface: var(--gmp-mat-color-primary);
+}
+
+/* The map fills the page. */
+body {
+    margin: 0;
+}
+
+gmp-map {
+    height: 100vh;
+}
+
+/* The callout holds the Place Details Compact element and its beak. */
+.callout {
+    /* One shadow around both, so they read as a single shape. */
+    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.3));
+    /* Lets the beak follow the device's color mode, as the element does. */
+    color-scheme: light dark;
+}
+
+gmp-place-details-compact {
+    /* Size the element with CSS. This width suits the horizontal orientation. */
+    width: 380px;
+    /* No border, so the element and the beak join without a line between them. */
+    border: none;
+    /* The place name's font, sized for this element. Other elements use this style for other
+       text, so it is set here and not in the theme. */
+    --gmp-mat-font-title-small: 400 20px / 24px 'Federo', sans-serif;
+}
+
+/* The beak: a triangle in the theme's surface color. Its tip is the bottom center of the
+   callout, which is the point the marker puts on the place's location. */
+.beak {
+    width: 20px;
+    height: 10px;
+    margin: -1px auto 0;
+    background: var(--gmp-mat-color-surface);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+/* [END maps_places_ui_kit_place_details_compact] */

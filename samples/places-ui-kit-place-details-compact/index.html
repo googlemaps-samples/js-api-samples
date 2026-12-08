@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+ @license
+ Copyright 2026 Google LLC. All Rights Reserved.
+ SPDX-License-Identifier: Apache-2.0
+-->
+<!-- [START maps_places_ui_kit_place_details_compact] -->
+<html>
+    <head>
+        <title>Place Details Compact Element</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- Fonts for the custom typography in style.css, from Google Fonts. -->
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&family=Federo&display=swap" />
+        <link rel="stylesheet" href="./style.css" />
+        <script type="module" src="./index.js"></script>
+        <script>
+            // prettier-ignore
+            (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+                key: "GOOGLE_MAPS_API_KEY"
+            });
+        </script>
+    </head>
+    <body>
+        <!-- A map to show the place on, centered on the place. -->
+        <gmp-map center="37.772604,-122.460224" zoom="15" map-id="DEMO_MAP_ID">
+            <!-- A marker at the place's location. Its content is the callout, which replaces the default pin. -->
+            <gmp-advanced-marker position="37.772604,-122.460224">
+                <!-- The callout: the Place Details Compact element with a beak below it. -->
+                <div class="callout">
+                    <!-- The Place Details Compact Element shows a summary of one place. -->
+                    <!-- orientation="horizontal": the photo sits beside the text. -->
+                    <!-- truncation-preferred: long text stays on one line. -->
+                    <gmp-place-details-compact
+                        orientation="horizontal"
+                        truncation-preferred>
+                        <!-- The place to show, as a place ID. This one is the Conservatory of Flowers in San Francisco. -->
+                        <gmp-place-details-place-request
+                            place="ChIJ5abCmkWHhYARH3zgiLVc_Ew"></gmp-place-details-place-request>
+
+                        <!-- The content to show. Each element adds one piece of place content. -->
+                        <gmp-place-name></gmp-place-name>
+                        <gmp-place-rating></gmp-place-rating>
+                        <gmp-place-type></gmp-place-type>
+                        <gmp-place-price></gmp-place-price>
+                        <gmp-place-accessible-entrance-icon></gmp-place-accessible-entrance-icon>
+                        <gmp-place-open-now-status></gmp-place-open-now-status>
+                        <!-- lightbox-preferred opens the photos in a full-screen viewer when selected. -->
+                        <gmp-place-media lightbox-preferred></gmp-place-media>
+                    </gmp-place-details-compact>
+                    <div class="beak"></div>
+                </div>
+            </gmp-advanced-marker>
+        </gmp-map>
+    </body>
+</html>
+<!-- [END maps_places_ui_kit_place_details_compact] -->
