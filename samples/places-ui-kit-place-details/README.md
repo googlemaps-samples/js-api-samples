@@ -2,7 +2,7 @@
 
 ## places-ui-kit-place-details
 
-The places-ui-kit-place-details sample demonstrates how to use the Places UI Kit Place Details element, with custom content and custom styling.
+The places-ui-kit-place-details sample demonstrates how to use the Places UI Kit Place Details element with custom content, using HTML only.
 
 ## Setup
 

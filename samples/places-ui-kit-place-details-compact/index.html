@@ -10,10 +10,6 @@
         <title>Place Details Compact Element</title>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <!-- Fonts for the custom typography in style.css, from Google Fonts. -->
-        <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&family=Federo&display=swap" />
         <link rel="stylesheet" href="./style.css" />
         <script type="module" src="./index.js"></script>
         <script>
@@ -24,36 +20,37 @@
         </script>
     </head>
     <body>
-        <!-- A map to show the place on, centered on the place. -->
-        <gmp-map center="37.772604,-122.460224" zoom="15" map-id="DEMO_MAP_ID">
-            <!-- A marker at the place's location. Its content is the callout, which replaces the default pin. -->
-            <gmp-advanced-marker position="37.772604,-122.460224">
-                <!-- The callout: the Place Details Compact element with a beak below it. -->
-                <div class="callout">
-                    <!-- The Place Details Compact Element shows a summary of one place. -->
-                    <!-- orientation="horizontal": the photo sits beside the text. -->
-                    <!-- truncation-preferred: long text stays on one line. -->
-                    <gmp-place-details-compact
-                        orientation="horizontal"
-                        truncation-preferred>
-                        <!-- The place to show, as a place ID. This one is the Conservatory of Flowers in San Francisco. -->
-                        <gmp-place-details-place-request
-                            place="ChIJ5abCmkWHhYARH3zgiLVc_Ew"></gmp-place-details-place-request>
+        <!-- A 3D map in roadmap mode. -->
+        <gmp-map-3d
+            mode="roadmap"
+            center="37.772604,-122.460224,0"
+            range="4000">
+            <!-- A popover that points at the place and stays open. -->
+            <gmp-popover
+                position-anchor="37.772604,-122.460224"
+                open
+                light-dismiss-disabled
+                auto-pan-disabled>
+                <!-- The Place Details Compact element, with the photo on the left. -->
+                <gmp-place-details-compact
+                    orientation="horizontal"
+                    truncation-preferred>
+                    <!-- The place to show: the Conservatory of Flowers in San Francisco. -->
+                    <gmp-place-details-place-request
+                        place="ChIJ5abCmkWHhYARH3zgiLVc_Ew"></gmp-place-details-place-request>
 
-                        <!-- The content to show. Each element adds one piece of place content. -->
-                        <gmp-place-name></gmp-place-name>
-                        <gmp-place-rating></gmp-place-rating>
-                        <gmp-place-type></gmp-place-type>
-                        <gmp-place-price></gmp-place-price>
-                        <gmp-place-accessible-entrance-icon></gmp-place-accessible-entrance-icon>
-                        <gmp-place-open-now-status></gmp-place-open-now-status>
-                        <!-- lightbox-preferred opens the photos in a full-screen viewer when selected. -->
-                        <gmp-place-media lightbox-preferred></gmp-place-media>
-                    </gmp-place-details-compact>
-                    <div class="beak"></div>
-                </div>
-            </gmp-advanced-marker>
-        </gmp-map>
+                    <!-- The content to show. -->
+                    <gmp-place-name></gmp-place-name>
+                    <gmp-place-rating></gmp-place-rating>
+                    <gmp-place-type></gmp-place-type>
+                    <gmp-place-price></gmp-place-price>
+                    <gmp-place-accessible-entrance-icon></gmp-place-accessible-entrance-icon>
+                    <gmp-place-open-now-status></gmp-place-open-now-status>
+                    <!-- A photo gallery opens in a full-screen viewer (lightbox). -->
+                    <gmp-place-media lightbox-preferred></gmp-place-media>
+                </gmp-place-details-compact>
+            </gmp-popover>
+        </gmp-map-3d>
     </body>
 </html>
 <!-- [END maps_places_ui_kit_place_details_compact] -->

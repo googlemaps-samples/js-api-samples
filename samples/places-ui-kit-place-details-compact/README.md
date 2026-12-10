@@ -2,7 +2,7 @@
 
 ## places-ui-kit-place-details-compact
 
-The places-ui-kit-place-details-compact sample demonstrates how to use the Places UI Kit Place Details Compact element on a map, with custom content and custom styling.
+The places-ui-kit-place-details-compact sample demonstrates how to use the Places UI Kit Place Details Compact element with custom content, in a popover on a 3D map.
 
 ## Setup
 

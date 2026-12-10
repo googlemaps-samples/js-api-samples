@@ -5,41 +5,6 @@
  */
 
 /* [START maps_places_ui_kit_place_details] */
-/* A Places UI Kit theme, set with CSS custom properties on :root so that every Places UI Kit
-   element uses it. */
-:root {
-    /* The page supports light and dark color modes. */
-    color-scheme: light dark;
-
-    /* Typography */
-    --gmp-mat-font-family: 'Plus Jakarta Sans', sans-serif;
-    /* Large headings, such as the place name */
-    --gmp-mat-font-display-small: 400 28px / 32px 'Federo', sans-serif;
-
-    /* Colors. Each has a light and a dark value, and the element follows the device's color
-       mode. To use one mode only, set color-scheme on the element. */
-    --gmp-mat-color-surface: light-dark(#faf7f5, #0b1924);
-    --gmp-mat-color-on-surface: light-dark(#2a2a30, #e2e0d8);
-    /* Lower-emphasis text */
-    --gmp-mat-color-on-surface-variant: light-dark(#5c5650, #a8b3bd);
-    --gmp-mat-color-primary: light-dark(#007e8a, #2dd4bf);
-    --gmp-mat-color-outline-decorative: light-dark(#e2c8b8, #583f37);
-    /* The "Open in Maps" button */
-    --gmp-mat-color-secondary-container: light-dark(#ffd1dc, #301a2c);
-    --gmp-mat-color-on-secondary-container: light-dark(#881337, #fda4af);
-    /* The rating stars */
-    --gmp-star-rating-color: light-dark(#f59e0b, #fbbf24);
-
-    /* Shape */
-    --gmp-button-border-radius: 12px;
-}
-
-/* Set the color of place names as the primary color (defined above). This override only works
-   when using custom configured content. */
-gmp-place-name {
-    --gmp-mat-color-on-surface: var(--gmp-mat-color-primary);
-}
-
 /* Center the element in the page. */
 body {
     display: flex;

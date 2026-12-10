@@ -6,15 +6,21 @@
 
 // [START maps_places_ui_kit_place_details_compact]
 async function init() {
-    await Promise.all([
-        // The Places library contains the Places UI Kit elements, including
-        // <gmp-place-details-compact>. Once it loads, the element in the HTML requests the place
-        // and renders it.
+    // Load the 3D Maps library, for the map and the popover, and the Places library, for the
+    // Place Details Compact element.
+    const [{ PlaceClickEvent }] = await Promise.all([
+        google.maps.importLibrary('maps3d'),
         google.maps.importLibrary('places'),
-        // The Maps and Marker libraries contain <gmp-map> and <gmp-advanced-marker>.
-        google.maps.importLibrary('maps'),
-        google.maps.importLibrary('marker'),
     ]);
+
+    // Stop the map from opening its own place card when a place icon is selected. This prevents
+    // the default map popover from conflicting with the custom popover added to the map.
+    const map = document.querySelector('gmp-map-3d')!;
+    map.addEventListener('gmp-click', (event) => {
+        if (event instanceof PlaceClickEvent) {
+            event.preventDefault();
+        }
+    });
 }
 
 void init();
