@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+ @license
+ Copyright 2026 Google LLC. All Rights Reserved.
+ SPDX-License-Identifier: Apache-2.0
+-->
+<!-- [START maps_places_ui_kit_place_details] -->
+<html>
+    <head>
+        <title>Place Details Element</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="stylesheet" href="./style.css" />
+        <!-- Load the Maps JavaScript API with the Places library, which contains the Places UI Kit elements. -->
+        <script
+            async
+            src="https://maps.googleapis.com/maps/api/js?loading=async&key=GOOGLE_MAPS_API_KEY&libraries=places"></script>
+    </head>
+    <body>
+        <!-- The Place Details Element shows information about one place. Once the Places library loads, it requests the place and renders it. -->
+        <gmp-place-details>
+            <!-- The place to show, as a place ID. This one is the Conservatory of Flowers in San Francisco. -->
+            <gmp-place-details-place-request
+                place="ChIJ5abCmkWHhYARH3zgiLVc_Ew"></gmp-place-details-place-request>
+
+            <!-- The content to show. Each element adds one piece of place content. -->
+            <gmp-place-name></gmp-place-name>
+            <gmp-place-rating></gmp-place-rating>
+            <gmp-place-type></gmp-place-type>
+            <gmp-place-price></gmp-place-price>
+            <gmp-place-accessible-entrance-icon></gmp-place-accessible-entrance-icon>
+            <gmp-place-media></gmp-place-media>
+            <gmp-place-summary></gmp-place-summary>
+            <gmp-place-review-summary></gmp-place-review-summary>
+            <gmp-place-reviews></gmp-place-reviews>
+        </gmp-place-details>
+    </body>
+</html>
+<!-- [END maps_places_ui_kit_place_details] -->
