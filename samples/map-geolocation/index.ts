@@ -31,10 +31,10 @@ async function init(): Promise<void> {
                         lng: position.coords.longitude,
                     };
 
+                    innerMap.setCenter(pos);
                     infoWindow.setPosition(pos);
                     infoWindow.setContent('Location found.');
                     infoWindow.open({ map: innerMap });
-                    innerMap.setCenter(pos);
                 },
                 () => {
                     handleLocationError(
