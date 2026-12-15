@@ -5,26 +5,17 @@
  */
 
 /* [START maps_places_ui_kit_place_details_compact] */
-/* The map fills the page. */
 body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
     margin: 0;
 }
 
-gmp-map-3d {
-    height: 100vh;
-}
-
-gmp-popover {
-    /* No padding, so the element fills the popover. */
-    padding: 0;
-    /* Lets the popover be as wide as the element. */
-    --gmp-popover-min-width: min(380px, 100vw - 20px);
-}
-
 gmp-place-details-compact {
-    /* The element's width. It shrinks to fit a narrow page. */
+    /* The Place Details Compact element needs a width: without one it collapses. This one
+       shrinks to fit a narrow page. */
     width: min(380px, 100vw - 20px);
-    /* No border, because the popover is the frame. */
-    border: none;
 }
 /* [END maps_places_ui_kit_place_details_compact] */

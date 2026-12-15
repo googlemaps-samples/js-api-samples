@@ -5,7 +5,6 @@
  */
 
 /* [START maps_places_ui_kit_place_details] */
-/* Center the element in the page. */
 body {
     display: flex;
     flex-direction: column;
@@ -16,8 +15,8 @@ body {
 }
 
 gmp-place-details {
-    /* The element scrolls its own content when its height is limited. Here it fills its
-       parent up to a maximum size, so the parent needs a height (see body above). */
+    /* The Place Details element scrolls its own content when its height is limited. Its
+       height is set as a percentage, so the parent needs a height too (see body). */
     box-sizing: border-box;
     width: 100%;
     height: 100%;
