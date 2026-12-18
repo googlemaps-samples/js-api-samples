@@ -1,0 +1,24 @@
+/*
+ * @license
+ * Copyright 2026 Google LLC. All Rights Reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+gmp-place-details {
+  /* The Place Details element scrolls its own content when its height is limited. Its
+       height is set as a percentage, so the parent needs a height too (see body). */
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: 400px;
+  max-height: 700px;
+}
