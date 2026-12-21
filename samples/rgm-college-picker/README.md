@@ -2,9 +2,9 @@
 
 ## rgm-college-picker
 
-This sample demonstrates using React with the vis.gl wrapper to create a college
-picker that shows place details and allows you to get directions to the selected
-college.
+This sample demonstrates using React with `@googlemaps/react`, Google Maps Web
+Components, and the Extended Component Library to create a college picker that
+displays place details, reviews, and directions for the selected college.
 
 ## Setup
 
@@ -32,7 +32,7 @@ From 'samples':
 
 ### Run lint to check for problems
 
-`cd samples/rgm-college-picker` `npx eslint app.tsx`
+`cd samples/rgm-college-picker` `npx eslint src/app.tsx`
 
 ## Feedback
 
@@ -41,34 +41,109 @@ For feedback related to this sample, please open a new issue on
 
 ## Integration notes
 
-When integrating Google Maps Web Components (Extended Component Library) and
-`vis.gl/react-google-maps` within a React application, you may encounter
-friction between React's declarative state model and native browser APIs. This
-section describes the specific workarounds implemented in this sample to ensure
-expected behavior.
+When integrating `@googlemaps/react`, declarative Google Maps Web Components
+(`<gmp-map>`, `<gmp-advanced-marker>`), and the Extended Component Library
+(`@googlemaps/extended-component-library/react`) within a React application,
+several patterns are needed to bridge React's render and Suspense lifecycles
+with native custom elements. This section describes the practices used in this
+sample.
 
-### 1. Use slots for web component composition
+### Load Maps libraries with `<MapsSetup>`, Self-Contained `<MapsLibraryLoader>`, and Child Hooks
 
-**The Problem:** React (prior to v19) struggles to pass the standard HTML `slot`
-attribute directly to nested Web Components.
-**The Fix:** First, we wrapped
-slotted elements inside a standard HTML `<div>` (e.g.,
-`<div className="SlotDiv" slot="main">`). To avoid breaking the parent Web
-Component's internal Flexbox layout, we applied `display: contents;` to the
-wrapper `<div>` in `style.css`. This CSS rule makes the `<div>` invisible to the
-browser's layout engine, allowing the child component to participate in the
-parent's Flexbox layout natively.
+**The problem:** `<gmp-map>`, `<gmp-advanced-marker>`, and Extended Component
+Library components such as `<PlacePicker>` require the `maps`, `marker`, and
+`places` libraries and custom element definitions to be registered before mount.
+In addition, because `<MapsLibraryLoader>` acts as a React Suspense boundary,
+placing `useRef` (`mapRef`) and `useEffect` hooks in the same component that
+renders `<MapsLibraryLoader>` causes hooks to run while the fallback UI is
+rendered (`mapRef.current` is `null`) before the map mounts.
 
-### 2. Size the Autocomplete Drop-down
+**The fix:**
 
-**The Problem:** Ideally the `<PlacePicker>` input field (and its autocomplete
+- `App` configures the API key at the root using `<MapsSetup>` and renders
+  `<ViewWithAMap />` without needing to manage its library list.
+- `ViewWithAMap` represents any feature or view component in your application
+  that includes a map, encapsulating
+  `<MapsLibraryLoader libraries={['maps', 'marker', 'places']}>` to self-contain
+  its dependencies.
+- `MapContent` is rendered as a child component inside `<MapsLibraryLoader>` so
+  it mounts—and its refs and effects run—only after all required libraries and
+  custom elements are ready.
+
+### Keep configuration references stable (`COUNTRIES`, `DEFAULT_CENTER`)
+
+**The problem:** Passing inline objects or arrays in JSX—such as
+`center={{ lat: 38, lng: -98 }}` on `<gmp-map>` or `country={['us', 'ca']}` on
+`<PlacePicker>`—creates a new reference on every render. On `<gmp-map>`, a new
+`center` object reference pushes coordinate updates across re-renders and snaps
+the camera back when the user pans. On data-fetching Web Components like
+`<PlacePicker>`, a new `country` array reference on every render can cause the
+element to re-initialize or dispatch change events, creating an infinite render
+and request loop.
+
+**The fix:** Define static constants (`COUNTRIES`, `DEFAULT_CENTER`,
+`DEFAULT_ZOOM`, `DEFAULT_ZOOM_WITH_LOCATION`) at module scope outside the
+component (or memoize dynamic values with `useMemo`) so their references remain
+stable across renders.
+
+### Retain map pan & zoom (uncontrolled `<gmp-map>` + imperative `innerMap`)
+
+**The problem:** Binding `<gmp-map>` camera properties directly to reactive
+state (e.g., `<gmp-map center={college.location} />`) creates a controlled
+camera: whenever React re-renders, it pushes that coordinate back to
+`<gmp-map>`, snapping the camera back and preventing free panning and zooming.
+
+**The fix:** Leave `<gmp-map>` uncontrolled with stable defaults
+(`center={DEFAULT_CENTER}` and `zoom={DEFAULT_ZOOM}`), attach `ref={mapRef}`
+(`useRef<google.maps.MapElement>(null)`), and use a `useEffect` watching
+`[college]` to access `mapRef.current?.innerMap` and imperatively call
+`innerMap.panTo(college.location)` and
+`innerMap.setZoom(DEFAULT_ZOOM_WITH_LOCATION)`. Meanwhile,
+`<PlacePicker forMap="gmap" />` binds automatically to `<gmp-map id="gmap">`,
+and `<gmp-advanced-marker position={college.location}>` renders declaratively
+inside `<gmp-map>` (which provides a `mapId`).
+
+```tsx
+useEffect(() => {
+    const innerMap = mapRef.current?.innerMap;
+    if (innerMap && college?.location) {
+        innerMap.panTo(college.location);
+        innerMap.setZoom(DEFAULT_ZOOM_WITH_LOCATION);
+    }
+}, [college]);
+```
+
+### Use slots and typed refs for extended component library composition
+
+**The problem:** Grouping sibling components and slotting
+`@googlemaps/extended-component-library/react` wrapper components into named
+Web Component slots (`slot="fixed"`, `slot="main"`, `slot="overlay"`,
+`slot="action"`) requires standard HTML `<div slot="...">` wrappers, which
+would ordinarily break the parent Web Component's internal Flexbox layout. In
+addition, `@googlemaps/extended-component-library/react` exports React wrapper
+components rather than the underlying custom element classes needed to type
+`useRef`.
+
+**The fix:** Wrap slotted elements in `<div className="SlotDiv" slot="...">`
+and apply `.SlotDiv { display: contents; }` in `style.css` so the wrapper
+`<div>` is invisible to the layout engine and children participate natively in
+the parent's Flexbox layout. For `useRef`, type `<gmp-map>` with
+`google.maps.MapElement` and import the underlying custom element classes
+(`OverlayLayout as TOverlayLayout`, `PlacePicker as TPlacePicker`) from
+`@googlemaps/extended-component-library/overlay_layout.js` and
+`@googlemaps/extended-component-library/place_picker.js`.
+
+### Size the autocomplete drop-down
+
+**The problem:** Ideally the `<PlacePicker>` input field (and its autocomplete
 drop-down) should fill the sidebar. However, because of the `display: contents`
-wrapper, standard Flexbox rules like `flex-grow: 1` were ignored by the layout
+wrapper, standard Flexbox rules like `flex-grow: 1` are ignored by the layout
 engine, leaving a gap between the edge of the drop-down and the side of the
 sidebar.
-**The Fix:** Because Web Components default to `display: inline-block`,
-we bypassed Flexbox entirely and applied explicit layout constraints directly to
-the component host in CSS:
+
+**The fix:** Because Web Components default to `display: inline-block`, we
+bypassed Flexbox and applied explicit layout constraints directly to the
+component host in `style.css`:
 
 ```css
 .CollegePicker {
@@ -78,51 +153,44 @@ the component host in CSS:
 ```
 
 Because the drop-down's width relies on the input field's physical width,
-forcing the component to stretch automatically fixed the drop-down layout
-without requiring global CSS overrides on the Maps API's `.pac-container`.
+forcing the component host to stretch automatically sizes the drop-down without
+requiring global CSS overrides on `.pac-container`.
 
-### 3. Retain Map Pan & Zoom (Controlled Camera State)
+### Ensure that reviewer profile photos display correctly
 
-**The Problem:** Passing the location directly to the map, e.g.
-`<Map center={college.location} />` creates a strictly "Controlled Component" in
-`@vis.gl/react-google-maps`. Anytime the user tries to pan the map with their
-mouse, React immediately snaps the camera back to the locked `college.location`
-coordinate, effectively breaking panning and zooming.
-**The Fix:** We decoupled
-the map's camera from the selected place by doing three things:
+**The problem:** Google's image servers (`lh3.googleusercontent.com`) routinely
+block requests that send unauthorized `Referer` headers (like those sent from
+`localhost`). This causes `<PlaceReviews>` to render `alt` text (e.g., "photo
+of John R") instead of the reviewers' profile avatars. Because the `<img>` tags
+live inside the component's Shadow DOM, `referrerpolicy="no-referrer"` cannot be
+added to them directly.
 
-1. Created a dedicated `cameraProps` React state to track the map's current
-   center and zoom.
-2. Added an `onCameraChanged` event listener to the map so it could smoothly
-   update its own state while the user dragged it.
-3. Created a `useEffect` hook that explicitly intercepts a new college selection
-   and programmatically updates the `cameraProps`. This allows the map to fly to
-   new searches while remaining fully interactive.
-
-### 4. Fix Broken Reviewer Profile Photos
-
-**The Problem:** Google's secure image servers (`lh3.googleusercontent.com`)
-routinely block requests that send unauthorized `Referer` headers (like those
-sent from `localhost`). This caused the `<PlaceReviews>` component to render
-`alt` text (e.g., "photo of John R") instead of the reviewers' actual profile
-avatars. Because the `<img>` tags are inside the component's Shadow DOM, we
-couldn't add `referrerpolicy="no-referrer"` to them.
-**The Fix:** We applied a
-global fix by injecting a meta tag into the `<head>` of `index.html`:
+**The fix:** We applied a document-wide fix by adding a meta tag to the
+`<head>` of `index.html`:
 
 ```html
 <meta name="referrer" content="no-referrer" />
 ```
 
-This globally instructs the browser to stop sending the `Referer` header,
-allowing the profile avatars to load beautifully while bypassing the Shadow DOM
-restriction.
+This instructs the browser not to send the `Referer` header, allowing the
+profile avatars to load cleanly across Shadow DOM boundaries.
 
-### 5. Fix Implicit Void Returns in React Handlers
+### Handle Promise-Returning Methods in React Event Handlers
 
-**The Problem:** Using arrow function shorthands for event handlers that return
-Promises or `void` (e.g., `onClick={() => overlayLayoutRef.current.showOverlay()}`)
-causes type errors in TypeScript.
-**The Fix:** We explicitly wrapped these handlers in curly braces `{ ... }` and
-utilized the `void` operator for fire-and-forget Promises. This prevents accidental
-return values from being passed to React's event system.
+**The problem:** Using arrow function shorthands for event handlers that return
+Promises or `void` (e.g.,
+`onClick={() => overlayLayoutRef.current.showOverlay()}`) causes strict
+TypeScript and ESLint errors.
+
+**The fix:** Wrap handlers such as `overlayLayoutRef.current.showOverlay()` and
+`overlayLayoutRef.current.hideOverlay()` in `{ ... }` blocks and prefix
+fire-and-forget Promises with the `void` operator so no `Promise` return value
+is passed to React's `onClick` handler.
+
+### Read the API key from the environment
+
+In this sample, `API_KEY` is set to the `GOOGLE_MAPS_API_KEY` placeholder,
+which the API key from your `.env` file replaces when you run the sample. In
+your own app, read the key for `<MapsSetup options={{ key }}>` from an
+environment variable, such as `import.meta.env.VITE_GOOGLE_MAPS_API_KEY` with
+Vite. Keep the key out of source code, including as a fallback value.
