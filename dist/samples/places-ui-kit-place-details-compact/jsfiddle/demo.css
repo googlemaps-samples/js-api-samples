@@ -1,0 +1,19 @@
+/*
+ * @license
+ * Copyright 2026 Google LLC. All Rights Reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+gmp-place-details-compact {
+  /* The Place Details Compact element needs a width: without one it collapses. This one
+       shrinks to fit a narrow page. */
+  width: min(380px, 100vw - 20px);
+}
