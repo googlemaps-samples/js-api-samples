@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 // [START maps_rgm_autocomplete]
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MapsSetup, MapsLibraryLoader } from '@googlemaps/react';
 
@@ -19,11 +19,11 @@ function MapContent() {
         useState<google.maps.places.Place | null>(null);
 
     const mapRef = useRef<google.maps.MapElement>(null);
+    const autocompleteRef =
+        useRef<google.maps.places.PlaceAutocompleteElement>(null);
     const markerRef = useRef<google.maps.marker.AdvancedMarkerElement>(null);
     const infoWindowRef = useRef<google.maps.InfoWindow | null>(null);
     const [map, setMap] = useState<google.maps.Map | null>(null);
-    const [boundsLiteral, setBoundsLiteral] =
-        useState<google.maps.LatLngBoundsLiteral | null>(null);
 
     // Initialize InfoWindow and extract underlying google.maps.Map
     useEffect(() => {
@@ -35,52 +35,55 @@ function MapContent() {
         }
     }, []);
 
-    // Sync bounds to the map to restrict autocomplete results
+    // Sync map bounds directly to the autocomplete element via a ref on 'idle'
+    // to avoid triggering React re-renders while panning or zooming.
     useEffect(() => {
         if (!map) return;
 
         const syncBounds = () => {
             const bounds = map.getBounds();
-            if (bounds) {
-                setBoundsLiteral(bounds.toJSON());
+            if (bounds && autocompleteRef.current) {
+                autocompleteRef.current.locationRestriction = bounds.toJSON();
             }
         };
 
         syncBounds();
-        const listener = map.addListener('bounds_changed', syncBounds);
+        const listener = map.addListener('idle', syncBounds);
 
         return () => {
             listener.remove();
         };
     }, [map]);
 
-    const handlePlaceSelect = (e: Event) => {
-        const event = e as google.maps.places.PlacePredictionSelectEvent;
-        const place = event.placePrediction.toPlace();
+    const handlePlaceSelect = useCallback(
+        (event: google.maps.places.PlacePredictionSelectEvent) => {
+            const place = event.placePrediction.toPlace();
 
-        void place
-            .fetchFields({
-                fields: [
-                    'location',
-                    'viewport',
-                    'displayName',
-                    'formattedAddress',
-                ],
-            })
-            .then(() => {
-                if (!map) return;
+            void place
+                .fetchFields({
+                    fields: [
+                        'location',
+                        'viewport',
+                        'displayName',
+                        'formattedAddress',
+                    ],
+                })
+                .then(() => {
+                    if (!map) return;
 
-                if (place.viewport) {
-                    map.fitBounds(place.viewport);
-                } else if (place.location) {
-                    map.setCenter(place.location);
-                    map.setZoom(15);
-                }
+                    if (place.viewport) {
+                        map.fitBounds(place.viewport);
+                    } else if (place.location) {
+                        map.setCenter(place.location);
+                        map.setZoom(15);
+                    }
 
-                setSelectedPlace(place);
-            })
-            .catch(console.error);
-    };
+                    setSelectedPlace(place);
+                })
+                .catch(console.error);
+        },
+        [map]
+    );
 
     // Open the InfoWindow in an effect after React mounts <gmp-advanced-marker>
     // and populates markerRef.current (which is still null during handlePlaceSelect
@@ -137,9 +140,9 @@ function MapContent() {
                         width: '300px',
                     }}>
                     <gmp-place-autocomplete
+                        ref={autocompleteRef}
                         style={{ width: '100%', boxSizing: 'border-box' }}
                         placeholder="Search for a place..."
-                        locationRestriction={boundsLiteral}
                         ongmp-select={
                             handlePlaceSelect
                         }></gmp-place-autocomplete>
@@ -148,7 +151,7 @@ function MapContent() {
                 {selectedPlace?.location && (
                     <gmp-advanced-marker
                         ref={markerRef}
-                        position={selectedPlace.location.toJSON()}></gmp-advanced-marker>
+                        position={selectedPlace.location}></gmp-advanced-marker>
                 )}
             </gmp-map>
         </div>
@@ -165,7 +168,7 @@ function ViewWithAutocomplete() {
               and renders <MapContent /> inside the Suspense boundary. The loader pauses
               rendering until the scripts finish downloading, which guarantees:
               1. Custom elements are registered before React mounts the JSX (preventing
-                 complex object props like locationRestriction from serializing to
+                 complex object props like center and position from serializing to
                  "[object Object]").
               2. MapContent's useRef and useEffect hooks (and any useMapsLibrary() calls)
                  execute only after Suspense resolves and <gmp-map> mounts.

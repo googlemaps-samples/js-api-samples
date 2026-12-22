@@ -49,17 +49,14 @@ When integrating Google Maps Place Autocomplete within a React application, this
 sample implements several key best practices using `@googlemaps/react` and
 official Google Maps Web Components:
 
-### Two way binding and map freezing
+### Stable initial map references
 
-To prevent the map from freezing when a user pans, we extract the initial
-center and zoom into stable constants. If we passed inline objects
-(e.g., `center={{ lat: 40.7, lng: -73.9 }}`) directly into the JSX, React
-would create a new object reference on every render. Because the map's
-`bounds_changed` event triggers frequent re-renders, React would continuously
-force the map to snap back to those inline coordinates, locking the UI!
-Setting the `INITIAL_CENTER` and `INITIAL_ZOOM` outside of the component
-prevents React from re-rendering the map on every `bounds_changed` event,
-which would cause the map to freeze.
+To prevent the map from snapping back when a component re-renders (for example,
+when selecting a place updates `selectedPlace` state), we extract the initial
+center and zoom into module-scope constants (`INITIAL_CENTER` and
+`INITIAL_ZOOM`). If we passed inline objects (e.g.,
+`center={{ lat: 40.7, lng: -73.9 }}`) directly into the JSX, React would create
+a new object reference on every render and reset the user's viewport.
 
 ### `<MapsSetup>`, Self-Contained `<MapsLibraryLoader>`, and Child Hooks
 
@@ -74,7 +71,7 @@ which would cause the map to freeze.
   `<gmp-advanced-marker>` mount—and `MapContent`'s `useRef` and `useEffect`
   hooks run—only after the custom elements are registered in the browser.
   Rendering before element registration would cause complex object props (like
-  `locationRestriction`) to serialize into useless `"[object Object]"`
+  `center` and `position`) to serialize into useless `"[object Object]"`
   attributes.
 
 ### Declarative `<gmp-place-autocomplete>` and Control Slots
@@ -83,15 +80,18 @@ which would cause the map to freeze.
 `slot="control-inline-start-block-start"` to position the search box over the
 map, and listens for selections via React 19's `ongmp-select` event prop.
 
-### Viewport Syncing (`locationRestriction`) & Stable Initial Coordinates
+### Viewport Syncing (`locationRestriction`) Without Drag Re-renders
 
-- `INITIAL_CENTER` and `INITIAL_ZOOM` are defined at module scope so frequent
-  `bounds_changed` re-renders do not push new object references to `<gmp-map>`
-  and freeze user panning.
-- `map.getBounds()?.toJSON()` is synced from `mapRef.current.innerMap` into
-  state and passed to `locationRestriction={boundsLiteral}` to restrict
-  predictions to the visible map area, with `listener.remove()` cleaning up on
-  unmount.
+- `mapRef.current.innerMap` listens for `idle` (instead of `bounds_changed`,
+  which fires on every drag frame) and assigns
+  `autocompleteRef.current.locationRestriction = bounds.toJSON()` directly via a
+  ref, with `listener.remove()` cleaning up on unmount.
+- Updating `locationRestriction` through a ref instead of React state avoids
+  re-rendering `MapContent` during or after panning and zooming.
+- `handlePlaceSelect` is memoized with `useCallback` so `ongmp-select` is not
+  unnecessarily detached and re-attached across renders, and
+  `<gmp-advanced-marker>` receives `selectedPlace.location` directly without
+  allocating a new object on each render.
 
 ### Handling Selections: `toPlace()`, `fetchFields()`, and `InfoWindow`
 
