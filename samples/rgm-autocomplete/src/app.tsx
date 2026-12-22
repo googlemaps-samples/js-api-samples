@@ -28,8 +28,10 @@ function MapContent() {
     // Initialize InfoWindow and extract underlying google.maps.Map
     useEffect(() => {
         infoWindowRef.current ??= new google.maps.InfoWindow();
-        if (mapRef.current?.innerMap) {
-            setMap(mapRef.current.innerMap);
+        const innerMap = mapRef.current?.innerMap;
+        if (innerMap) {
+            innerMap.setOptions({ mapTypeControl: false });
+            setMap(innerMap);
         }
     }, []);
 
@@ -116,8 +118,7 @@ function MapContent() {
                 ref={mapRef}
                 center={INITIAL_CENTER}
                 zoom={INITIAL_ZOOM}
-                mapId="DEMO_MAP_ID"
-                default-ui-disabled>
+                mapId="DEMO_MAP_ID">
                 {/* 
                   Use an inline-start slot to position the search box over the map 
                   The gmp-map component natively supports DOM slots for controls.
