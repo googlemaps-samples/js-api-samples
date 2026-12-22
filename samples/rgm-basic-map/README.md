@@ -2,8 +2,8 @@
 
 ## rgm-basic-map
 
-This sample demonstrates using React with the vis.gl wrapper to create
-a map with an Advanced Marker.
+This sample demonstrates using React with `@googlemaps/react` to render a map
+with an Advanced Marker using declarative Google Maps Web Components.
 
 ## Setup
 
@@ -34,7 +34,7 @@ From 'samples':
 ### Run lint to check for problems
 
 `cd samples/rgm-basic-map`
-`npx eslint index.ts`
+`npx eslint src/app.tsx`
 
 ## Feedback
 
@@ -43,21 +43,40 @@ For feedback related to this sample, please open a new issue on
 
 ## Integrating React with the Google Maps JavaScript API
 
-When integrating Google Maps within a React application, this sample implements several key best practices using the open source `@vis.gl/react-google-maps` library.
+When integrating Google Maps within a React application, this sample implements
+several key best practices using the `@googlemaps/react` library and official
+Google Maps Web Components:
 
-### 1. APIProvider
+### `<MapsSetup>` and `<MapsLibraryLoader>`
 
-The `<APIProvider>` component is used at the root of the application to load the Google Maps JavaScript API script once. It handles the API loading state and makes the Google Maps instance available to all child components via React Context.
+- `<MapsSetup>` is rendered at the root of the application (`App`) to configure
+  the Google Maps JavaScript API loader options (API key, language, and region).
+- `ViewWithAMap` represents any feature or view component in your application
+  that includes a map—because `<gmp-map>` works directly in JSX like a standard
+  HTML element, you do not need dedicated wrapper components around it. It
+  encapsulates `<MapsLibraryLoader>` to load its own `maps` and `marker`
+  library dependencies, acting as a React Suspense boundary that renders
+  `<gmp-map>` only after the custom elements are registered.
+- **Adding hooks:** If you add `useMapsLibrary()` or `useRef` + `useEffect` to
+  interact with the map imperatively, extract `<gmp-map>` and those hooks into a
+  child component rendered inside `<MapsLibraryLoader>` so they execute after
+  Suspense resolves.
 
-### 2. Map Component
+### Declarative `<gmp-map>` and Stable References
 
-Instead of manually instantiating `new google.maps.Map()` and attaching it to a DOM node, the `<Map>` component allows you to define the map declaratively.
+Instead of manually instantiating `new google.maps.Map()` and attaching it to a
+DOM node, `<gmp-map>` defines the map declaratively in JSX:
 
-- By using `defaultCenter` and `defaultZoom`, we create an "uncontrolled" map component where the map manages its own state internally, while still initializing it to the correct location.
-- The `mapId` property is passed to enable Cloud-based Maps Styling and Advanced Markers.
+- `INITIAL_CENTER` is defined outside the component scope so its object reference
+  remains stable across renders, preventing React from snapping the camera back
+  when the user pans the map.
+- The `mapId` property is provided to enable Cloud-based Maps Styling and
+  Advanced Markers.
 
-### 3. Advanced Markers
+### Advanced Markers (`<gmp-advanced-marker>`)
 
-The legacy `google.maps.Marker` class is deprecated. This sample uses the `<AdvancedMarker>` component to declaratively render the modern `AdvancedMarkerElement` directly on the map.
+This sample uses the `<gmp-advanced-marker>` custom element inside `<gmp-map>` to declaratively render an `AdvancedMarkerElement` on the map. The
+`<gmp-advanced-marker>` requires a `mapId` to be set on the parent
+`<gmp-map>` element.
 
-- **Gotcha:** `AdvancedMarker` requires a valid `mapId` to be provided to the parent `<Map>` component to function correctly.
+The legacy `google.maps.Marker` class is deprecated.
