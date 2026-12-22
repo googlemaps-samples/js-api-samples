@@ -39,6 +39,7 @@
     "@deck.gl/layers": "^9.4.1",
     "@googlemaps/extended-component-library": "^0.7.0",
     "@googlemaps/markerclusterer": "^2.6.2",
+    "@googlemaps/react": "^1.0.0",
     "@loaders.gl/core": "^4.5.4",
     "@loaders.gl/kml": "^4.5.4",
     "@vis.gl/react-google-maps": "1.10.2",
