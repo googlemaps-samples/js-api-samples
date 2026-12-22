@@ -68,7 +68,7 @@ Google Maps Web Components:
 Instead of manually instantiating `new google.maps.maps3d.Map3DElement()`,
 `<gmp-map-3d>` defines the 3D map declaratively in JSX:
 
-- `INITIAL_CENTER` is defined outside the component scope so its object reference
+- `INITIAL_LOCATION` is defined outside the component scope so its object reference
   remains stable across renders, preventing React from snapping the camera back
   when the user navigates the map.
 - `range`, `tilt`, and `mode="HYBRID"` configure the initial camera framing and

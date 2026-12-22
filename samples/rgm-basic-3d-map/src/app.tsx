@@ -11,7 +11,7 @@ import { MapsSetup, MapsLibraryLoader } from '@googlemaps/react';
 
 const API_KEY = 'GOOGLE_MAPS_API_KEY';
 
-const INITIAL_CENTER = { lat: 37.4220656, lng: -122.0840897, altitude: 100 };
+const INITIAL_LOCATION = { lat: 37.4220656, lng: -122.0840897, altitude: 0 };
 
 // [START maps_rgm_basic_3d_map_map_app]
 function ViewWithAMap() {
@@ -25,11 +25,11 @@ function ViewWithAMap() {
                 fallback={<div>Loading Map...</div>}>
                 {/* [START maps_rgm_basic_3d_map_gmp_map_3d] */}
                 <gmp-map-3d
-                    center={INITIAL_CENTER}
+                    center={INITIAL_LOCATION}
                     range={3000}
-                    tilt={67.5}
-                    mode="HYBRID">
-                    <gmp-marker-3d position={INITIAL_CENTER}></gmp-marker-3d>
+                    tilt={0}
+                    mode="ROADMAP">
+                    <gmp-marker-3d position={INITIAL_LOCATION}></gmp-marker-3d>
                 </gmp-map-3d>
                 {/* [END maps_rgm_basic_3d_map_gmp_map_3d] */}
             </MapsLibraryLoader>
