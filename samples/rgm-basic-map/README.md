@@ -75,9 +75,8 @@ DOM node, `<gmp-map>` defines the map declaratively in JSX:
 
 ### Advanced Markers (`<gmp-advanced-marker>`)
 
-The legacy `google.maps.Marker` class is deprecated. This sample uses the
-`<gmp-advanced-marker>` custom element inside `<gmp-map>` to declaratively render
-an `AdvancedMarkerElement` on the map.
-
-The `<gmp-advanced-marker>` requires a `mapId` to be set on the parent
+This sample uses the `<gmp-advanced-marker>` custom element inside `<gmp-map>` to declaratively render an `AdvancedMarkerElement` on the map. The
+`<gmp-advanced-marker>` requires a `mapId` to be set on the parent
 `<gmp-map>` element.
+
+The legacy `google.maps.Marker` class is deprecated.

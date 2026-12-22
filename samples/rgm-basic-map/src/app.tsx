@@ -21,8 +21,6 @@ export default function App() {
             <MapsSetup
                 options={{
                     key: API_KEY,
-                    language: 'en',
-                    region: 'CA',
                 }}
             />
             {/* [END maps_rgm_basic_map_maps_setup] */}
