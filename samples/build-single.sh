@@ -166,20 +166,26 @@ npx eslint
 # actual TS build...
 
 # clean comments for empty lines, and then clean up, to preserve newlines
-sed -i.sed-back 's#^$#// TMP EMPTY LINE#g' *.ts && rm *.sed-back
+if ls *.ts >/dev/null 2>&1; then
+  sed -i.sed-back 's#^$#// TMP EMPTY LINE#g' *.ts && rm *.sed-back
+fi
 rm -rf dist
 set +e
 npx tsc
 status=$? 
 set -e
-sed -i.sed-back 's#// TMP EMPTY LINE##g' *.ts *.js && rm *.sed-back
+for f in *.ts *.js; do
+  if [ -f "$f" ]; then
+    sed -i.sed-back 's#// TMP EMPTY LINE##g' "$f" && rm -f "$f.sed-back"
+  fi
+done
 if [[ $status -ne 0 ]]; then
   echo "TS build failure!"
   exit $status
 fi
 
 
-if ls *.js; then # Note: DNE for react builds
+if ls *.js >/dev/null 2>&1; then # Note: DNE for react builds
   # ensure final output is still pretty...
   echo "Making JS pretty..."
   sed -i.sed-back 's#// @ts-expect-error.*##g' *.js && rm *.sed-back
