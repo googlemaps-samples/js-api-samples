@@ -12,11 +12,7 @@ async function init() {
 
     if (listElement) {
         listElement.addEventListener('gmp-error', (e: Event) => {
-            const customEvent = e as CustomEvent<{ errors?: unknown }>;
-            console.error(
-                'Failed to load places: ',
-                customEvent.detail.errors ?? customEvent
-            );
+            console.error('Failed to load places: ', e);
         });
     }
 }
