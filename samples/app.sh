@@ -25,8 +25,15 @@ mkdir -p ${APP_DIR}
 
 # Copy files
 cp "${SCRIPT_DIR}/${NAME}/index.html" "${APP_DIR}/index.html"
-cp "${SCRIPT_DIR}/${NAME}/index.ts" "${APP_DIR}/index.ts"
-cp "${SCRIPT_DIR}/${NAME}/style.css" "${APP_DIR}/style.css"
+if [ -f "${SCRIPT_DIR}/${NAME}/index.ts" ]; then
+  cp "${SCRIPT_DIR}/${NAME}/index.ts" "${APP_DIR}/index.ts"
+fi
+if [ -d "${SCRIPT_DIR}/${NAME}/src" ]; then
+  cp -r "${SCRIPT_DIR}/${NAME}/src" "${APP_DIR}/"
+fi
+if [ -f "${SCRIPT_DIR}/${NAME}/style.css" ]; then
+  cp "${SCRIPT_DIR}/${NAME}/style.css" "${APP_DIR}/style.css"
+fi
 cp "${SCRIPT_DIR}/${NAME}/package.json" "${APP_DIR}/package.json"
 cp "${SCRIPT_DIR}/${NAME}/tsconfig.json" "${APP_DIR}/tsconfig.json"
 cp "${SCRIPT_DIR}/${NAME}/README.md" "${APP_DIR}/README.md"

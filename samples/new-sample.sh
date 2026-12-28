@@ -1,14 +1,39 @@
 #!/bin/bash
 
 # A script to generate boilerplate for a new Google Maps JavaScript sample.
-# Usage: ./new-sample.sh <sample-name>
+# Usage: ./new-sample.sh [--3d] <sample-name>
 
-if [ -z "$1" ]; then
-  echo "Usage: $0 <sample-name>"
+IS_3D=false
+NAME=""
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --3d)
+      IS_3D=true
+      shift
+      ;;
+    -*)
+      echo "Unknown option: $1"
+      echo "Usage: $0 [--3d] <sample-name>"
+      exit 1
+      ;;
+    *)
+      if [ -n "$NAME" ]; then
+        echo "Unexpected argument: $1"
+        echo "Usage: $0 [--3d] <sample-name>"
+        exit 1
+      fi
+      NAME="$1"
+      shift
+      ;;
+  esac
+done
+
+if [ -z "$NAME" ]; then
+  echo "Usage: $0 [--3d] <sample-name>"
   exit 1
 fi
 
-NAME=$1
 # Replace hyphens with underscores for the region tag
 REGION_TAG="maps_${NAME//-/_}"
 
@@ -16,6 +41,7 @@ REGION_TAG="maps_${NAME//-/_}"
 mkdir -p "$NAME"
 
 # Create index.ts
+if [ "$IS_3D" = true ]; then
 cat > "$NAME/index.ts" << EOF
 /*
  * @license
@@ -24,9 +50,44 @@ cat > "$NAME/index.ts" << EOF
  */
 
 // [START $REGION_TAG]
+async function init(): Promise<void> {
+    // Request needed libraries.
+    await google.maps.importLibrary('maps3d');
 
+    const map3DElement = document.querySelector('gmp-map-3d')!;
+
+    console.log(map3DElement);
+}
+
+void init();
 // [END $REGION_TAG]
 EOF
+else
+cat > "$NAME/index.ts" << EOF
+/*
+ * @license
+ * Copyright 2026 Google LLC. All Rights Reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+// [START $REGION_TAG]
+async function init(): Promise<void> {
+    // Request needed libraries.
+    await Promise.all([
+        google.maps.importLibrary('maps'),
+        google.maps.importLibrary('marker'),
+    ]);
+
+    const mapElement = document.querySelector('gmp-map')!;
+    const innerMap = mapElement.innerMap;
+
+    console.log({ mapElement, innerMap });
+}
+
+void init();
+// [END $REGION_TAG]
+EOF
+fi
 
 # Create index.html
 cat > "$NAME/index.html" << EOF
@@ -55,14 +116,62 @@ cat >> "$NAME/index.html" << 'EOF'
         </script>
 EOF
 
+if [ "$IS_3D" = true ]; then
 cat >> "$NAME/index.html" << EOF
     </head>
-    <body></body>
+    <body>
+        <gmp-map-3d
+            center="37.4220656,-122.0840897,0"
+            range="3000"
+            tilt="0"
+            mode="roadmap">
+            <gmp-marker-3d position="37.4220656,-122.0840897"></gmp-marker-3d>
+        </gmp-map-3d>
+    </body>
 </html>
 <!-- [END $REGION_TAG] -->
 EOF
+else
+cat >> "$NAME/index.html" << EOF
+    </head>
+    <body>
+        <gmp-map
+            center="37.4220656,-122.0840897"
+            zoom="14"
+            map-id="DEMO_MAP_ID">
+            <gmp-advanced-marker
+                position="37.4220656,-122.0840897"
+                title="Mountain View, CA"></gmp-advanced-marker>
+        </gmp-map>
+    </body>
+</html>
+<!-- [END $REGION_TAG] -->
+EOF
+fi
 
 # Create style.css
+if [ "$IS_3D" = true ]; then
+cat > "$NAME/style.css" << EOF
+/*
+ * @license
+ * Copyright 2026 Google LLC. All Rights Reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* [START $REGION_TAG] */
+html,
+body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+gmp-map-3d {
+    height: 100%;
+}
+/* [END $REGION_TAG] */
+EOF
+else
 cat > "$NAME/style.css" << EOF
 /*
  * @license
@@ -79,6 +188,7 @@ body {
 }
 /* [END $REGION_TAG] */
 EOF
+fi
 
 # Generate shared boilerplate
 TITLE="Add a meaningful description for $NAME here..."
